@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Consulte editais acadêmicos da UFPR por pergunta e confira a evidência no PDF original.">
+  <title>Edital Evidence · Busca em editais da UFPR</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+  <header class="masthead">
+    <div class="container masthead-line">
+      <a class="wordmark" href="/">Edital Evidence</a>
+      <a class="api-link" href="/docs">Documentação da API</a>
+    </div>
+  </header>
+  <main class="container">
+    <div class="heading">
+      <h1>Busca em editais da UFPR</h1>
+      <p>Pergunte sobre prazos, requisitos ou bolsas e confira a fonte na página do edital.</p>
+    </div>
+    <div class="layout">
+      <div class="search">
+        <form action="/" method="get">
+          <label for="q">Sua pergunta</label>
+          <input id="q" name="q" value="{{ question }}" maxlength="280" required
+                 placeholder="Ex.: Quando terminam as inscrições?">
+          <div class="filter">
+            <div>
+              <label for="document">Edital</label>
+              <select id="document" name="document">
+                <option value="">Todos os editais</option>
+                {% for item in documents %}
+                  <option value="{{ item.id }}" {% if item.id == document %}selected{% endif %}>{{ item.title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <button type="submit">Buscar evidência</button>
+          </div>
+        </form>
+        {% if result %}
+          <section class="result" aria-labelledby="result-heading">
+            {% if result.answer %}
+              {% set source = result.citations[0] %}
+              <h2 id="result-heading">Trecho encontrado</h2>
+              <blockquote>{{ result.answer }}</blockquote>
+              {% if result.answer != source.excerpt %}
+                <details><summary>Ver trecho completo</summary><p>{{ source.excerpt }}</p></details>
+              {% endif %}
+              <div class="citation">
+                <span>{{ source.title }}</span>
+                <a href="{{ source.url }}">Abrir PDF na página {{ source.page }}</a>
+              </div>
+            {% else %}
+              <h2 id="result-heading">Sem evidência suficiente</h2>
+              <p>Tente usar o nome do programa ou reformular a pergunta com termos do edital.</p>
+            {% endif %}
+          </section>
+        {% else %}
+          <section class="examples" aria-labelledby="example-heading">
+            <h2 id="example-heading">Experimente uma pergunta</h2>
+            <ul>
+              {% for example, source in examples %}
+                <li><a href="/?q={{ example | urlencode }}&amp;document={{ source | urlencode }}">{{ example }}</a></li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endif %}
+      </div>
+      <aside class="catalog" aria-labelledby="catalog-heading">
+        <h2 id="catalog-heading">Editais consultados</h2>
+        <p>Documentos históricos para demonstração.</p>
+        <ul>
+          {% for item in documents %}
+            <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

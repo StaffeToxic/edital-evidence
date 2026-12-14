@@ -1,0 +1,374 @@
+{
+  "summary": {
+    "answerable": 21,
+    "hit_at_1": 17,
+    "hit_at_3": 18,
+    "false_abstentions": 1,
+    "unanswerable": 9,
+    "correct_abstentions": 9
+  },
+  "results": [
+    {
+      "id": "ic-01",
+      "question": "Qual é o período das inscrições?",
+      "rank": 1,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "iniciacao-cientifica",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "ic-02",
+      "question": "As inscrições encerram em que horário?",
+      "rank": 1,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "iniciacao-cientifica",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "ic-03",
+      "question": "Professores substitutos podem participar?",
+      "rank": 1,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "iniciacao-cientifica",
+          "page": 1
+        },
+        {
+          "document": "iniciacao-cientifica",
+          "page": 7
+        },
+        {
+          "document": "iniciacao-cientifica",
+          "page": 3
+        }
+      ]
+    },
+    {
+      "id": "ic-04",
+      "question": "O cadastro no Diretório de Grupos de Pesquisa do CNPq é exigido?",
+      "rank": 1,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "iniciacao-cientifica",
+          "page": 1
+        },
+        {
+          "document": "iniciacao-cientifica",
+          "page": 7
+        }
+      ]
+    },
+    {
+      "id": "ic-05",
+      "question": "Quantos projetos de pesquisa o professor pode inscrever no máximo?",
+      "rank": 1,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "iniciacao-cientifica",
+          "page": 2
+        },
+        {
+          "document": "iniciacao-cientifica",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "ic-06",
+      "question": "Os periódicos científicos no Lattes são inseridos pelo DOI ou pelo ISSN?",
+      "rank": 1,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "iniciacao-cientifica",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "ic-07",
+      "question": "Quando começa a vigência do programa?",
+      "rank": null,
+      "abstained": true,
+      "returned_pages": []
+    },
+    {
+      "id": "ic-08",
+      "question": "O PIBIC cobre hospedagem durante intercâmbio internacional?",
+      "rank": null,
+      "abstained": true,
+      "returned_pages": []
+    },
+    {
+      "id": "ic-09",
+      "question": "Quais vacinas são necessárias para a matrícula no exterior?",
+      "rank": null,
+      "abstained": true,
+      "returned_pages": []
+    },
+    {
+      "id": "ic-10",
+      "question": "As inscrições permitem PIX parcelado para pagar taxa?",
+      "rank": null,
+      "abstained": true,
+      "returned_pages": []
+    },
+    {
+      "id": "ex-01",
+      "question": "Qual o valor e a vigência das bolsas de extensão?",
+      "rank": 2,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "bolsa-extensao",
+          "page": 1
+        },
+        {
+          "document": "bolsa-extensao",
+          "page": 1
+        },
+        {
+          "document": "bolsa-extensao",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "ex-02",
+      "question": "Qual sistema recebe as inscrições e quando termina o prazo?",
+      "rank": null,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "bolsa-extensao",
+          "page": 3
+        }
+      ]
+    },
+    {
+      "id": "ex-03",
+      "question": "A coordenação deve fazer mais de uma inscrição por projeto?",
+      "rank": 1,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "bolsa-extensao",
+          "page": 1
+        },
+        {
+          "document": "bolsa-extensao",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "ex-04",
+      "question": "Quanto tempo demora a importação dos dados atualizados no currículo Lattes?",
+      "rank": 1,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "bolsa-extensao",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "ex-05",
+      "question": "Qual é o e-mail do recurso em relação à lista de programas elegíveis?",
+      "rank": 1,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "bolsa-extensao",
+          "page": 2
+        },
+        {
+          "document": "bolsa-extensao",
+          "page": 1
+        },
+        {
+          "document": "bolsa-extensao",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "ex-06",
+      "question": "Em que data sai o resultado provisório com a classificação?",
+      "rank": 1,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "bolsa-extensao",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "ex-07",
+      "question": "Quem analisa casos omissos?",
+      "rank": 1,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "bolsa-extensao",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "ex-08",
+      "question": "Qual o valor da bolsa de extensão em 2027?",
+      "rank": null,
+      "abstained": true,
+      "returned_pages": []
+    },
+    {
+      "id": "ex-09",
+      "question": "Existe auxílio financeiro para comprar notebook?",
+      "rank": null,
+      "abstained": true,
+      "returned_pages": []
+    },
+    {
+      "id": "ex-10",
+      "question": "Onde os atletas enviam o laudo de aptidão física?",
+      "rank": null,
+      "abstained": true,
+      "returned_pages": []
+    },
+    {
+      "id": "mo-01",
+      "question": "Qual é o valor de cada parcela de monitoria?",
+      "rank": 1,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "monitoria",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "id": "mo-02",
+      "question": "Em quantos dias deve ser encaminhado o relatório final?",
+      "rank": 1,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "monitoria",
+          "page": 2
+        },
+        {
+          "document": "monitoria",
+          "page": 2
+        },
+        {
+          "document": "monitoria",
+          "page": 7
+        }
+      ]
+    },
+    {
+      "id": "mo-03",
+      "question": "Qual a carga horária semanal para atividades de monitoria?",
+      "rank": null,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "monitoria",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "id": "mo-04",
+      "question": "Qual a nota mínima para aprovação dos monitores?",
+      "rank": 1,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "monitoria",
+          "page": 5
+        }
+      ]
+    },
+    {
+      "id": "mo-05",
+      "question": "A declaração de parentesco é exigida apenas dos bolsistas?",
+      "rank": 1,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "monitoria",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "id": "mo-06",
+      "question": "Bolsistas precisam participar da SIEPE?",
+      "rank": 1,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "monitoria",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "id": "mo-07",
+      "question": "Docentes substitutos podem submeter planos individuais?",
+      "rank": 1,
+      "abstained": false,
+      "returned_pages": [
+        {
+          "document": "monitoria",
+          "page": 3
+        },
+        {
+          "document": "monitoria",
+          "page": 3
+        },
+        {
+          "document": "monitoria",
+          "page": 4
+        }
+      ]
+    },
+    {
+      "id": "mo-08",
+      "question": "A monitoria garante auxílio creche?",
+      "rank": null,
+      "abstained": true,
+      "returned_pages": []
+    },
+    {
+      "id": "mo-09",
+      "question": "Quanto custa o passe mensal de estacionamento?",
+      "rank": null,
+      "abstained": true,
+      "returned_pages": []
+    },
+    {
+      "id": "mo-10",
+      "question": "Quais monitores receberam bolsa e viajaram a um congresso em Tóquio?",
+      "rank": null,
+      "abstained": true,
+      "returned_pages": []
+    }
+  ]
+}

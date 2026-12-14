@@ -1,0 +1,63 @@
+# Edital Evidence
+
+Busca em editais acadêmicos da UFPR. Faça uma pergunta em português, leia o trecho encontrado e abra o PDF oficial na página citada. Quando a busca não reúne evidência suficiente, a aplicação informa a abstenção.
+
+![Busca por período de inscrição com um trecho citado e link para a página 1 do PDF](evaluation/demo.png)
+
+## Demonstração local
+
+Com [uv](https://docs.astral.sh/uv/) e Python 3.11 ou superior:
+
+```sh
+uv sync --locked
+uv run --locked edital serve
+```
+
+Abra [a interface local](http://127.0.0.1:8000/) ou [explore a API](http://127.0.0.1:8000/docs). A primeira execução baixa três PDFs oficiais e verifica o SHA-256. As próximas usam `.cache/`. Para baixar o corpus sem iniciar o servidor, use `uv run --locked edital fetch`.
+
+Na interface, experimente **Qual é o valor de cada parcela de monitoria?**. A evidência aponta para o valor de R$ 600,00 na [página 2 do edital de Monitoria](https://prograp.ufpr.br/coafe/wp-content/uploads/sites/15/2025/12/EDITAL_10.2025.PROGRAP.COAPPE.pdf#page=2).
+
+```sh
+curl -X POST http://127.0.0.1:8000/api/answer \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"Qual é o valor de cada parcela de monitoria?","document":"monitoria"}'
+```
+
+`POST /api/answer` aceita `question` e o filtro opcional `document`. Devolve `mode`, `answer` e uma lista `citations` com título, página, URL e trecho. `GET /api/documents` lista os IDs do catálogo.
+
+## Como a evidência é selecionada
+
+1. **Extração.** PyPDF extrai o texto. A aplicação divide o conteúdo em passagens sobrepostas, sem cruzar páginas.
+2. **Recuperação.** A busca normaliza acentos e flexões do português, ordena as passagens por BM25 e exige cobertura lexical mínima. Se uma pergunta indica um ano em quatro dígitos, a passagem precisa conter esse ano.
+3. **Resposta.** O modo padrão usa o próprio trecho mais bem classificado. O título, a página física e o link saem do índice de documentos. Sem um candidato elegível, a API se abstém.
+
+Se tiver [Ollama](https://ollama.com/) instalado, rode `ollama pull qwen2.5:3b` e depois `uv run --locked edital serve --ollama-model qwen2.5:3b`. Nesse modo, o aplicativo pede ao modelo local para selecionar uma frase que responda à pergunta e exige que ela apareça literalmente em uma das passagens recuperadas. Se o servidor Ollama estiver indisponível ou a seleção for inválida, volta ao resultado extrativo. A integração foi testada com respostas simuladas.
+
+## Avaliação
+
+```sh
+uv run --locked edital evaluate --out evaluation/results.json
+```
+
+A avaliação usa [30 perguntas em português](evaluation/questions.json), todas com o filtro do edital indicado. Para contar como acerto, um trecho recuperado precisa vir do documento de referência, estar em uma página esperada e incluir todos os marcadores de resposta. Os [resultados por pergunta](evaluation/results.json) foram produzidos no modo extrativo.
+
+| Métrica | Resultado |
+|---|---:|
+| Evidência esperada no primeiro trecho | 17/21 (81,0%) |
+| Evidência esperada entre os três primeiros | 18/21 (85,7%) |
+| Abstenção em perguntas irrespondíveis | 9/9 (100%) |
+| Abstenção em perguntas respondíveis | 1/21 (4,8%) |
+
+**Falhas observadas.** Em `ic-07`, a busca se absteve quando perguntada sobre o início da vigência, embora o texto conste na página 1. Em `mo-03`, foi recuperada a carga horária de participação na SIEPE, na página 6, em vez das horas semanais da monitoria, na página 5. Em `ex-01`, a evidência esperada ficou em segundo lugar porque outra passagem usava os mesmos termos.
+
+A amostra é pequena e concentrada em três editais históricos. Os PDFs dependem de uma camada textual e tabelas complexas podem perder o alinhamento na extração. Consulte a página oficial para verificar a vigência, as retificações e o contexto do trecho.
+
+## Testes e fontes
+
+```sh
+uv run --locked pytest
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+```
+
+O código usa [três PDFs oficiais](src/edital_evidence/corpus.py), sem incluí-los no repositório. Os testes usam PDFs sintéticos e não exigem rede. Os [artefatos da especificação](specs/001-edital-evidence/spec.md) registram os critérios da demo.
