@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Edital Evidence"
+abstract: "Evidence-cited search over UFPR academic notices in Portuguese."
+type: software
+version: 0.1.0
+authors:
+  - family-names: "Fernandes Oliveira"
+    given-names: "Anthony Emanuel"
+    affiliation: "Universidade Federal do Paraná (UFPR)"
+repository-code: "https://github.com/StaffeToxic/edital-evidence"
+license: MIT
+keywords:
+  - information retrieval
+  - question answering
+  - Portuguese

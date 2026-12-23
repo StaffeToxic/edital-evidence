@@ -61,3 +61,7 @@ uv run --locked ruff format --check .
 ```
 
 O código usa [três PDFs oficiais](src/edital_evidence/corpus.py), sem incluí-los no repositório. Os testes usam PDFs sintéticos e não exigem rede. Os [artefatos da especificação](specs/001-edital-evidence/spec.md) registram os critérios da demo.
+
+## Licença e citação
+
+Código sob a [licença MIT](LICENSE). Os editais pertencem à UFPR e não são redistribuídos aqui. Para citar, use o [CITATION.cff](CITATION.cff).
