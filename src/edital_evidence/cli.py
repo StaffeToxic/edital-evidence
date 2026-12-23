@@ -4,10 +4,19 @@ from pathlib import Path
 
 import uvicorn
 
-from .corpus import DOCUMENTS, cached_pdf, load_corpus
+from .benchmark import run_benchmark
+from .corpus import DOCUMENTS, TEST_DOCUMENTS, cached_pdf, load_corpus
 from .evaluate import evaluate
 from .search import SearchIndex
 from .web import create_app
+
+
+def read_questions(path: Path) -> list[dict]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write_report(path: Path, report: dict) -> None:
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -21,6 +30,16 @@ def main() -> None:
     benchmark = subcommands.add_parser("evaluate", help="Avalia a recuperação do modo extrativo")
     benchmark.add_argument("--dataset", type=Path, default=Path("evaluation/questions.json"))
     benchmark.add_argument("--out", type=Path)
+    comparison = subcommands.add_parser(
+        "benchmark", help="Compara BM25, embeddings e busca híbrida (extra embeddings)"
+    )
+    comparison.add_argument(
+        "--calibration", type=Path, default=Path("evaluation/questions.json"), metavar="JSON"
+    )
+    comparison.add_argument(
+        "--test", type=Path, default=Path("evaluation/questions-test.json"), metavar="JSON"
+    )
+    comparison.add_argument("--out", type=Path)
     args = parser.parse_args()
 
     if args.command == "fetch":
@@ -28,9 +47,20 @@ def main() -> None:
             print(cached_pdf(doc, args.cache))
     elif args.command == "serve":
         uvicorn.run(create_app(args.cache, args.ollama_model), host="127.0.0.1", port=args.port)
+    elif args.command == "benchmark":
+        from .embeddings import MODEL, load_embedder
+
+        report = run_benchmark(
+            (load_corpus(args.cache), read_questions(args.calibration)),
+            (load_corpus(args.cache, TEST_DOCUMENTS), read_questions(args.test)),
+            load_embedder(args.cache),
+        )
+        report = {"model": MODEL, **report}
+        if args.out:
+            write_report(args.out, report)
+        print(json.dumps(report["test"]["summary"], ensure_ascii=False, indent=2))
     else:
         report = evaluate(SearchIndex(load_corpus(args.cache)), args.dataset)
-        data = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
         if args.out:
-            args.out.write_text(data, encoding="utf-8")
+            write_report(args.out, report)
         print(json.dumps(report["summary"], ensure_ascii=False))
