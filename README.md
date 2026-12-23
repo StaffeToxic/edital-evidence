@@ -97,7 +97,7 @@ O acervo tem só três editais. Sugira outro em uma [issue](https://github.com/S
 
 ## English
 
-**Edital Evidence** answers questions in Portuguese about academic notices from the Federal University of Paraná (UFPR). It returns the matching passage with a link to the page of the official PDF, and abstains when the evidence is insufficient. Retrieval uses BM25 and runs locally; a local Ollama model is optional. On a 30-question set, the expected evidence ranked first for 17 of 21 answerable questions, and the system abstained on all 9 unanswerable ones.
+**Edital Evidence** answers questions in Portuguese about academic notices from the Federal University of Paraná (UFPR). It returns the matching passage with a link to the page of the official PDF, and abstains when the evidence is insufficient. Retrieval uses BM25 and runs locally; a local Ollama model is optional. On 44 new questions about four notices outside the demo, searching within the right notice, BM25 ranked the expected evidence first for 8 of 32 answerable questions and in the top three for 16. The top three covered 14 of the 16 questions that reuse the notice's wording, but only 2 of the 16 paraphrases. With the demo's abstention rule, it wrongly abstained on 18 of the 32 and correctly abstained on 11 of 12 unanswerable questions. The higher scores on the original 30 questions (17 of 21 ranked first) come from the set used to tune the search.
 
 ## Licença e citação
 
