@@ -3,6 +3,8 @@ name = "edital-evidence"
 version = "0.1.0"
 description = "Busca local com evidências em editais acadêmicos públicos"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = ["fastapi", "jinja2", "pypdf", "snowballstemmer", "uvicorn"]
 
