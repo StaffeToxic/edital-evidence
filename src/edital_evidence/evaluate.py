@@ -2,7 +2,16 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from .corpus import Passage
 from .search import SearchIndex, fold
+
+
+def supports(passage: Passage, expected: dict) -> bool:
+    return (
+        passage.document.id == expected["document"]
+        and passage.page in expected["pages"]
+        and all(fold(fact) in fold(passage.text) for fact in expected["facts"])
+    )
 
 
 def evaluate(index: SearchIndex, dataset: Path) -> dict:
@@ -18,12 +27,7 @@ def evaluate(index: SearchIndex, dataset: Path) -> dict:
         else:
             stats["answerable"] += 1
             for position, hit in enumerate(hits, start=1):
-                passage = hit.passage
-                if (
-                    passage.document.id == expected["document"]
-                    and passage.page in expected["pages"]
-                    and all(fold(fact) in fold(passage.text) for fact in expected["facts"])
-                ):
+                if supports(hit.passage, expected):
                     rank = position
                     break
             stats["hit_at_1"] += rank == 1

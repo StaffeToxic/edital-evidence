@@ -53,7 +53,14 @@ class SearchIndex:
             term for frequency in self.frequencies for term in frequency
         )
 
-    def search(self, question: str, document_id: str | None = None, limit: int = 3) -> list[Hit]:
+    def search(
+        self,
+        question: str,
+        document_id: str | None = None,
+        limit: int | None = 3,
+        abstain: bool = True,
+    ) -> list[Hit]:
+        """Rank passages; without `abstain`, keep every passage that shares a term."""
         query = set(tokens(question))
         if not query:
             return []
@@ -77,7 +84,7 @@ class SearchIndex:
                 continue
             matches = sorted(query & frequency.keys())
             coverage = sum(weights[term] for term in matches) / total_weight
-            if len(matches) < min(2, len(query)) or coverage < 0.48:
+            if not matches or (abstain and (len(matches) < min(2, len(query)) or coverage < 0.48)):
                 continue
             normalization = 1.5 * (0.25 + 0.75 * length / self.average_length)
             score = sum(

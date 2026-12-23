@@ -52,6 +52,32 @@ A avaliação usa [30 perguntas em português](evaluation/questions.json), todas
 
 A amostra é pequena e concentrada em três editais históricos. Os PDFs dependem de uma camada textual e tabelas complexas podem perder o alinhamento na extração. Consulte a página oficial para verificar a vigência, as retificações e o contexto do trecho.
 
+## Benchmark de recuperação
+
+A avaliação acima usa as perguntas com que os limiares da busca foram ajustados. Para medir a generalização, [44 perguntas novas](evaluation/questions-test.json) cobrem quatro editais fora da demo: 16 com o vocabulário do edital, 16 parafraseadas e 12 sem resposta. Elas foram congeladas antes de qualquer método ser executado sobre elas.
+
+| Escopo | Método | Top 1 | Top 3 | Top 3, lexicais | Top 3, paráfrases | Top 3 com abstenção | Abstenções indevidas | Abstenções corretas |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Com filtro | BM25 (demo) | 8/32 | 16/32 | 14/16 | 2/16 | 12/32 | 18/32 | 11/12 |
+| Com filtro | E5-small | 6/32 | 13/32 | 10/16 | 3/16 | 13/32 | 2/32 | 3/12 |
+| Com filtro | Híbrido (RRF) | 6/32 | 16/32 | 13/16 | 3/16 | 16/32 | 2/32 | 3/12 |
+| Sem filtro | BM25 (demo) | 7/32 | 14/32 | 13/16 | 1/16 | 11/32 | 17/32 | 11/12 |
+| Sem filtro | E5-small | 6/32 | 11/32 | 10/16 | 1/16 | 11/32 | 2/32 | 3/12 |
+| Sem filtro | Híbrido (RRF) | 9/32 | 13/32 | 13/16 | 0/16 | 13/32 | 2/32 | 3/12 |
+
+As colunas até "paráfrases" medem só a ordenação, sem abstenção. As três últimas aplicam a regra da demo ao BM25 e, aos outros, um limiar de similaridade escolhido na calibração (0,8529).
+
+**Leitura.** Todos os métodos caem nas perguntas novas e quase não recuperam as paráfrases. Os embeddings não superam o BM25 na ordenação, e as diferenças no top 3 não são estatisticamente significativas (teste do sinal). Com abstenção, eles respondem mais, mas o limiar calibrado deixa passar a maioria das perguntas sem resposta. Por isso a demo continua com BM25.
+
+**Limites.** São 32 perguntas respondíveis, um único modelo pequeno e uma única forma de dividir as passagens. As perguntas foram escritas com auxílio de IA, com os editais abertos, e ainda não tiveram revisão humana independente.
+
+```sh
+uv sync --locked --extra embeddings
+uv run --locked edital benchmark --out evaluation/benchmark.json
+```
+
+O extra baixa 487 MB do [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small), com revisão e SHA-256 fixos, e roda na CPU. Veja os [resultados por pergunta](evaluation/benchmark.json) e as [decisões](specs/002-retrieval-benchmark/research.md).
+
 ## Testes e fontes
 
 ```sh
