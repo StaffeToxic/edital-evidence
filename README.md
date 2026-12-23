@@ -1,5 +1,8 @@
 # Edital Evidence
 
+[![Checks](https://github.com/StaffeToxic/edital-evidence/actions/workflows/checks.yml/badge.svg)](https://github.com/StaffeToxic/edital-evidence/actions/workflows/checks.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Busca em editais acadêmicos da UFPR. Faça uma pergunta em português, leia o trecho encontrado e abra o PDF oficial na página citada. Quando a busca não reúne evidência suficiente, a aplicação informa a abstenção.
 
 ![Busca por período de inscrição com um trecho citado e link para a página 1 do PDF](evaluation/demo.png)
@@ -87,6 +90,14 @@ uv run --locked ruff format --check .
 ```
 
 O código usa [três PDFs oficiais](src/edital_evidence/corpus.py), sem incluí-los no repositório. Os testes usam PDFs sintéticos e não exigem rede. Os [artefatos da especificação](specs/001-edital-evidence/spec.md) registram os critérios da demo.
+
+## Como contribuir
+
+O acervo tem só três editais. Sugira outro em uma [issue](https://github.com/StaffeToxic/edital-evidence/issues), com o link oficial do PDF, ou siga o [CONTRIBUTING.md](CONTRIBUTING.md) para adicioná-lo.
+
+## English
+
+**Edital Evidence** answers questions in Portuguese about academic notices from the Federal University of Paraná (UFPR). It returns the matching passage with a link to the page of the official PDF, and abstains when the evidence is insufficient. Retrieval uses BM25 and runs locally; a local Ollama model is optional. On a 30-question set, the expected evidence ranked first for 17 of 21 answerable questions, and the system abstained on all 9 unanswerable ones.
 
 ## Licença e citação
 
