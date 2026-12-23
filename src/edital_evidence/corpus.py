@@ -51,6 +51,36 @@ DOCUMENTS = (
     ),
 )
 
+# Held-out notices for the retrieval benchmark, kept apart from the demo catalogue.
+TEST_DOCUMENTS = (
+    Document(
+        "extensao-2026",
+        "Bolsa Extensão 2026 · PROEC 06/2026",
+        "http://www.proec.ufpr.br/download/extensao/2026/"
+        "SEI_8817628_PROEC__Edital%2006.2026%20-%20assinado.pdf",
+        "52692a13d067758968e3409557492bde33899b9758bc0a3b9ff9ace0aba8885b",
+    ),
+    Document(
+        "biblioteca-saude",
+        "Bolsa Biblioteca SB · SiBi 1/2026",
+        "https://bibliotecas.ufpr.br/wp-content/uploads/2026/03/Edital-SB-Bolsa_extensao-2026.pdf",
+        "a84a1085a989c40e6f55be4e8e79b730250ceed75bc295a568d9d9b558ce396d",
+    ),
+    Document(
+        "lageamb-pibic",
+        "Bolsas de Iniciação Científica · LAGEAMB 12/2026",
+        "https://lageamb.ufpr.br/wp-content/uploads/2019/05/LAGEAMB_12_2026_PIBIC_assinado.pdf",
+        "7279672a4a37363ec6a50e8c353f18702be1defe81819ac5dc7049d154e9b315",
+    ),
+    Document(
+        "labmater-hidrogenio",
+        "Bolsa de Graduação · LABMATER 17/2026",
+        "https://palotina.ufpr.br/labmater/wp-content/uploads/sites/7/2026/06/"
+        "Edital-01-2026-Edital-selecao-Graduacao-SANEPAR-FUNPAR-UFPR-assinatura.pdf",
+        "254f9505ad1d61f834445fc0f38ed33e4a21913541fcf270470fb8ebc8315411",
+    ),
+)
+
 
 def cached_pdf(document: Document, cache: Path) -> Path:
     path = cache / f"{document.id}.pdf"
@@ -98,9 +128,9 @@ def pdf_passages(document: Document, path: Path) -> list[Passage]:
     return passages
 
 
-def load_corpus(cache: Path) -> list[Passage]:
+def load_corpus(cache: Path, documents: tuple[Document, ...] = DOCUMENTS) -> list[Passage]:
     return [
         passage
-        for document in DOCUMENTS
+        for document in documents
         for passage in pdf_passages(document, cached_pdf(document, cache))
     ]
