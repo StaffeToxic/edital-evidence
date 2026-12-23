@@ -53,6 +53,7 @@ def rank_questions(passages: list[Passage], questions: list[dict], embed: Embedd
                 positions[id(hit.passage)]
                 for hit in index.search(row["question"], document, limit=None, abstain=False)
             ]
+            demo = index.search(row["question"], document)
             rankings = {"bm25": lexical, "dense": dense, "hybrid": fuse(lexical, dense)}
             results.append(
                 {
@@ -60,7 +61,8 @@ def rank_questions(passages: list[Passage], questions: list[dict], embed: Embedd
                     "kind": row.get("kind"),
                     "scope": scope,
                     "answerable": row["evidence"] is not None,
-                    "bm25_abstains": not index.search(row["question"], document),
+                    "bm25_abstains": not demo,
+                    "bm25_demo_rank": rank_of([hit.passage for hit in demo], row["evidence"]),
                     "similarity": round(similarity[dense[0]], 4) if dense else None,
                     "ranks": {
                         method: rank_of([passages[n] for n in ranking], row["evidence"])
@@ -98,7 +100,10 @@ def summarize(results: list[dict], method: str, threshold: float) -> dict:
     answerable = [r for r in results if r["answerable"]]
     unanswerable = [r for r in results if not r["answerable"]]
     ranks = [r["ranks"][method] for r in answerable]
-    kept = [r["ranks"][method] if not abstains(r, method, threshold) else None for r in answerable]
+    if method == "bm25":
+        kept = [r["bm25_demo_rank"] for r in answerable]
+    else:
+        kept = [None if abstains(r, method, threshold) else r["ranks"][method] for r in answerable]
     return {
         "answerable": len(answerable),
         "hit_at_1": sum(rank == 1 for rank in ranks),

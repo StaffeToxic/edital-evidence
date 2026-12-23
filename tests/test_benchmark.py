@@ -8,6 +8,7 @@ import pytest
 from edital_evidence import embeddings
 from edital_evidence.benchmark import choose_threshold, fuse, run_benchmark, sign_test
 from edital_evidence.corpus import DOCUMENTS, TEST_DOCUMENTS, Passage
+from edital_evidence.evaluate import evaluate
 from edital_evidence.search import SearchIndex
 
 FIRST, SECOND = DOCUMENTS[:2]
@@ -54,11 +55,17 @@ def fake_embed(texts):
     return vectors
 
 
-def test_benchmark_separates_ranking_from_abstention():
+def test_benchmark_separates_ranking_from_abstention(tmp_path):
+    dataset = tmp_path / "questions.json"
+    dataset.write_text(json.dumps(QUESTIONS), encoding="utf-8")
     report = run_benchmark((PASSAGES, QUESTIONS), (PASSAGES, QUESTIONS), fake_embed)
     assert 0 < report["threshold"] <= 1
     summary = report["test"]["summary"]["document"]
     assert summary["bm25"]["hit_at_3"] == 1
+    demo = evaluate(SearchIndex(PASSAGES), dataset)["summary"]
+    assert summary["bm25"]["with_abstention"] == {
+        key: value for key, value in demo.items() if key != "answerable"
+    }
     assert summary["dense"]["hit_at_1"] == 2
     assert summary["dense"]["mrr_at_10"] == 1.0
     assert summary["dense"]["paraphrase_hit_at_3"] == 1

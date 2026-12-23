@@ -61,7 +61,7 @@ def load_embedder(cache: Path) -> Embedder:
     )
     spec = Tokenizer.from_file(str(tokenizer_file))
     spec.truncation = Truncation(max_length=512)
-    spec.padding = Padding(pad_id=spec.token_to_id("<pad>"), pad_token="<pad>")
+    spec.padding = Padding(pad_id=1, pad_token="<pad>")
     tokenizer = spec.compile()
     options = ort.SessionOptions()
     options.intra_op_num_threads = 4
