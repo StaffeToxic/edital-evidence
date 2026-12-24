@@ -9,6 +9,7 @@ from .search import YEAR, SearchIndex
 METHODS = ("bm25", "dense", "hybrid")
 SCOPES = ("document", "corpus")
 RRF_K = 60
+CONTEXT_MIN_WORDS = 30
 
 
 def fuse(*rankings: list[int]) -> list[int]:
@@ -26,7 +27,14 @@ def rank_of(passages: list[Passage], expected: dict | None) -> int | None:
     return next((n for n, item in enumerate(passages, start=1) if supports(item, expected)), None)
 
 
-def rank_questions(passages: list[Passage], questions: list[dict], embed: Embedder) -> list[dict]:
+def embedding_text(passage: Passage, titles: bool) -> str:
+    title = f"{passage.document.title}. " if titles else ""
+    return f"passage: {title}{passage.text}"
+
+
+def rank_questions(
+    passages: list[Passage], questions: list[dict], embed: Embedder, titles: bool = False
+) -> list[dict]:
     """Rank every question with every method, in both scopes, without abstaining."""
     for row in questions:
         if row["evidence"] and rank_of(passages, row["evidence"]) is None:
@@ -34,7 +42,7 @@ def rank_questions(passages: list[Passage], questions: list[dict], embed: Embedd
 
     index = SearchIndex(passages)
     positions = {id(passage): position for position, passage in enumerate(passages)}
-    passage_vectors = embed([f"passage: {passage.text}" for passage in passages])
+    passage_vectors = embed([embedding_text(passage, titles) for passage in passages])
     question_vectors = embed([f"query: {row['question']}" for row in questions])
 
     results = []
@@ -156,11 +164,12 @@ def run_benchmark(
     calibration: tuple[list[Passage], list[dict]],
     test: tuple[list[Passage], list[dict]],
     embed: Embedder,
+    titles: bool = False,
 ) -> dict:
     """Choose the abstention threshold on `calibration`, then measure on `test`."""
-    calibration_results = rank_questions(*calibration, embed)
+    calibration_results = rank_questions(*calibration, embed, titles)
     threshold = choose_threshold([r for r in calibration_results if r["scope"] == "document"])
-    test_results = rank_questions(*test, embed)
+    test_results = rank_questions(*test, embed, titles)
     return {
         "threshold": threshold,
         "calibration": {
@@ -169,3 +178,22 @@ def run_benchmark(
         },
         "test": {"summary": summarize_split(test_results, threshold), "results": test_results},
     }
+
+
+def compare_context(plain: dict, context: dict) -> dict:
+    """Pair dense search over contextual passages with BM25 over the demo's passages."""
+    comparison = {}
+    for scope in SCOPES:
+        before, after = (
+            [r for r in report["test"]["results"] if r["scope"] == scope]
+            for report in (plain, context)
+        )
+        pairs = [
+            {
+                "answerable": old["answerable"],
+                "ranks": {"bm25": old["ranks"]["bm25"], "dense": new["ranks"]["dense"]},
+            }
+            for old, new in zip(before, after, strict=True)
+        ]
+        comparison[scope] = sign_test(pairs, "dense")
+    return comparison

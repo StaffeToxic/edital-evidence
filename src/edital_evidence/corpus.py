@@ -81,6 +81,29 @@ TEST_DOCUMENTS = (
     ),
 )
 
+# Notices used once, to confirm a change chosen on TEST_DOCUMENTS.
+VALIDATION_DOCUMENTS = (
+    Document(
+        "picce-pibex",
+        "Bolsa de Extensão PIBEX · Rede Paraná Faz Ciência 74/2026",
+        "https://picce.ufpr.br/wp-content/uploads/2026/02/EDITAL-74_2026_PIBEX.pdf",
+        "ecf31358a0bbfe5c4c54bf2e5490ff86c3de451ba291e901a931e2e1420e7efc",
+    ),
+    Document(
+        "lageamb-extensao",
+        "Bolsa de Extensão · LAGEAMB 17/2026",
+        "https://lageamb.ufpr.br/wp-content/uploads/2019/05/LAGEAMB_17_2026_PIBEX_P7_assinado.pdf",
+        "62f6218385e1274f3fbaefec61021dfe73cca2c80e57ed329c15ad985f01ddaa",
+    ),
+    Document(
+        "bioquimica-ic",
+        "Bolsa de Iniciação Científica · Bioquímica 2026",
+        "https://bio.ufpr.br/bioquimica/wp-content/uploads/sites/31/2026/08/"
+        "Edital-IC_Prof.-Silvia-Cadena.pdf",
+        "5280f95e0f241ed516f68870af93423bce49d84f686d8e68716fb1709a6bfb61",
+    ),
+)
+
 
 def cached_pdf(document: Document, cache: Path) -> Path:
     path = cache / f"{document.id}.pdf"
@@ -111,13 +134,24 @@ def cached_pdf(document: Document, cache: Path) -> Path:
 SECTION = re.compile(r"\n\s*(?=(?:\d+\.(?:\d+\.?)*|[IVX]+\s*[-–]|[a-z]\))\s+|\d{1,2}\s+[A-Z]{2})")
 
 
-def pdf_passages(document: Document, path: Path) -> list[Passage]:
+def merge_short(blocks: list[list[str]], min_words: int) -> list[list[str]]:
+    """Join consecutive sections until each has at least `min_words` words."""
+    merged: list[list[str]] = []
+    for words in blocks:
+        if merged and len(merged[-1]) < min_words:
+            merged[-1] = merged[-1] + words
+        else:
+            merged.append(words)
+    return merged
+
+
+def pdf_passages(document: Document, path: Path, min_words: int = 0) -> list[Passage]:
     passages = []
     seen = set()
     for number, page in enumerate(PdfReader(path).pages, start=1):
         raw_text = page.extract_text() or ""
-        for block in SECTION.split(raw_text):
-            words = block.split()
+        blocks = [block.split() for block in SECTION.split(raw_text)]
+        for words in merge_short(blocks, min_words):
             for start in range(0, len(words), 45):
                 excerpt = " ".join(words[start : start + 65])
                 if len(excerpt) >= 24 and (number, excerpt) not in seen:
@@ -128,9 +162,11 @@ def pdf_passages(document: Document, path: Path) -> list[Passage]:
     return passages
 
 
-def load_corpus(cache: Path, documents: tuple[Document, ...] = DOCUMENTS) -> list[Passage]:
+def load_corpus(
+    cache: Path, documents: tuple[Document, ...] = DOCUMENTS, min_words: int = 0
+) -> list[Passage]:
     return [
         passage
         for document in documents
-        for passage in pdf_passages(document, cached_pdf(document, cache))
+        for passage in pdf_passages(document, cached_pdf(document, cache), min_words)
     ]
