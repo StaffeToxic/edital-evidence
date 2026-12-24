@@ -81,6 +81,27 @@ uv run --locked edital benchmark --out evaluation/benchmark.json
 
 O extra baixa 487 MB do [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small), com revisão e SHA-256 fixos, e roda na CPU. Veja os [resultados por pergunta](evaluation/benchmark.json) e as [decisões](specs/002-retrieval-benchmark/research.md).
 
+### Passagens com contexto
+
+Muitas passagens são curtas e não dizem de qual edital vieram. Uma variante une as seções curtas até 30 palavras e inclui o título do edital no texto vetorizado. Ela foi escolhida nas 44 perguntas acima e medida em [39 perguntas novas](evaluation/questions-validation.json) sobre três outros editais, congeladas antes da execução. Resultados com filtro por edital:
+
+| Método | Top 1 | Top 3 | Top 3, lexicais | Top 3, paráfrases | Abstenções indevidas | Abstenções corretas |
+|---|---:|---:|---:|---:|---:|---:|
+| BM25 (demo) | 8/30 | 13/30 | 9/12 | 4/18 | 20/30 | 8/9 |
+| E5-small, passagens originais | 7/30 | 9/30 | 7/12 | 2/18 | 0/30 | 3/9 |
+| BM25, passagens unidas | 9/30 | 14/30 | 9/12 | 5/18 | 19/30 | 8/9 |
+| **E5-small, passagens com contexto** | **16/30** | **23/30** | **10/12** | **13/18** | 1/30 | 4/9 |
+
+**Leitura.** Com contexto, os embeddings superam o BM25 no top 3 (12 perguntas ganhas e 2 perdidas, p = 0,013 no teste do sinal), e o ganho se concentra nas paráfrases. A abstenção continua ruim: eles respondem a 5 das 9 perguntas sem resposta, contra 1 do BM25. Por isso a demo ainda usa BM25.
+
+**Limites.** São 30 perguntas respondíveis, com a mesma origem das anteriores e também sem revisão humana independente. Um dos editais é do LAGEAMB, laboratório que já aparecia no conjunto anterior.
+
+```sh
+uv run --locked edital validate --out evaluation/validation.json
+```
+
+Veja os [resultados por pergunta](evaluation/validation.json) e o [protocolo](specs/003-contextual-passages/spec.md).
+
 ## Testes e fontes
 
 ```sh
@@ -97,7 +118,7 @@ O acervo tem só três editais. Sugira outro em uma [issue](https://github.com/S
 
 ## English
 
-**Edital Evidence** answers questions in Portuguese about academic notices from the Federal University of Paraná (UFPR). It returns the matching passage with a link to the page of the official PDF, and abstains when the evidence is insufficient. Retrieval uses BM25 and runs locally; a local Ollama model is optional. On 44 new questions about four notices outside the demo, searching within the right notice, BM25 ranked the expected evidence first for 8 of 32 answerable questions and in the top three for 16. The top three covered 14 of the 16 questions that reuse the notice's wording, but only 2 of the 16 paraphrases. With the demo's abstention rule, it wrongly abstained on 18 of the 32 and correctly abstained on 11 of 12 unanswerable questions. The higher scores on the original 30 questions (17 of 21 ranked first) come from the set used to tune the search.
+**Edital Evidence** answers questions in Portuguese about academic notices from the Federal University of Paraná (UFPR). It returns the matching passage with a link to the page of the official PDF, and abstains when the evidence is insufficient. Retrieval uses BM25 and runs locally; a local Ollama model is optional. On 44 new questions about four notices outside the demo, searching within the right notice, BM25 ranked the expected evidence first for 8 of 32 answerable questions and in the top three for 16. The top three covered 14 of the 16 questions that reuse the notice's wording, but only 2 of the 16 paraphrases. With the demo's abstention rule, it wrongly abstained on 18 of the 32 and correctly abstained on 11 of 12 unanswerable questions. On 39 further questions, embeddings over passages that carry the notice's title put the evidence in the top three for 23 of 30, against 13 for BM25, but they correctly abstained on only 4 of 9 unanswerable questions, so the demo keeps BM25. The higher scores on the original 30 questions (17 of 21 ranked first) come from the set used to tune the search.
 
 ## Licença e citação
 
