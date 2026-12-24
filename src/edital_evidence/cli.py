@@ -4,8 +4,8 @@ from pathlib import Path
 
 import uvicorn
 
-from .benchmark import run_benchmark
-from .corpus import DOCUMENTS, TEST_DOCUMENTS, cached_pdf, load_corpus
+from .benchmark import CONTEXT_MIN_WORDS, compare_context, run_benchmark
+from .corpus import DOCUMENTS, TEST_DOCUMENTS, VALIDATION_DOCUMENTS, cached_pdf, load_corpus
 from .evaluate import evaluate
 from .search import SearchIndex
 from .web import create_app
@@ -40,6 +40,10 @@ def main() -> None:
         "--test", type=Path, default=Path("evaluation/questions-test.json"), metavar="JSON"
     )
     comparison.add_argument("--out", type=Path)
+    validation = subcommands.add_parser(
+        "validate", help="Mede as passagens com contexto em perguntas novas (extra embeddings)"
+    )
+    validation.add_argument("--out", type=Path)
     args = parser.parse_args()
 
     if args.command == "fetch":
@@ -59,6 +63,27 @@ def main() -> None:
         if args.out:
             write_report(args.out, report)
         print(json.dumps(report["test"]["summary"], ensure_ascii=False, indent=2))
+    elif args.command == "validate":
+        from .embeddings import MODEL, load_embedder
+
+        embed = load_embedder(args.cache)
+        calibration = read_questions(Path("evaluation/questions.json"))
+        questions = read_questions(Path("evaluation/questions-validation.json"))
+        plain, context = (
+            run_benchmark(
+                (load_corpus(args.cache, min_words=min_words), calibration),
+                (load_corpus(args.cache, VALIDATION_DOCUMENTS, min_words), questions),
+                embed,
+                titles=titles,
+            )
+            for min_words, titles in ((0, False), (CONTEXT_MIN_WORDS, True))
+        )
+        versus = compare_context(plain, context)
+        report = {"model": MODEL, "versus_bm25": versus, "plain": plain, "context": context}
+        if args.out:
+            write_report(args.out, report)
+        summaries = {name: report[name]["test"]["summary"] for name in ("plain", "context")}
+        print(json.dumps({"versus_bm25": versus, **summaries}, ensure_ascii=False, indent=2))
     else:
         report = evaluate(SearchIndex(load_corpus(args.cache)), args.dataset)
         if args.out:
