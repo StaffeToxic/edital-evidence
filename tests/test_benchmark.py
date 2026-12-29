@@ -6,8 +6,21 @@ from pathlib import Path
 import pytest
 
 from edital_evidence import embeddings
-from edital_evidence.benchmark import choose_threshold, fuse, run_benchmark, sign_test
-from edital_evidence.corpus import DOCUMENTS, TEST_DOCUMENTS, Passage
+from edital_evidence.benchmark import (
+    choose_threshold,
+    compare_context,
+    embedding_text,
+    fuse,
+    run_benchmark,
+    sign_test,
+)
+from edital_evidence.corpus import (
+    DOCUMENTS,
+    TEST_DOCUMENTS,
+    VALIDATION_DOCUMENTS,
+    Passage,
+    merge_short,
+)
 from edital_evidence.evaluate import evaluate
 from edital_evidence.search import SearchIndex
 
@@ -122,11 +135,36 @@ def test_model_file_is_pinned_and_reused(tmp_path, monkeypatch):
     assert embeddings.cached_model_file("onnx/model.onnx", digest, tmp_path) == path
 
 
-def test_test_questions_are_well_formed():
-    path = Path(__file__).parents[1] / "evaluation" / "questions-test.json"
+def test_short_sections_are_joined_without_losing_words():
+    blocks = [["1.", "Objeto"], ["1.1", "a", "b", "c"], ["2.", "Fim"]]
+    assert merge_short(blocks, 0) == blocks
+    assert merge_short(blocks, 3) == [["1.", "Objeto", "1.1", "a", "b", "c"], ["2.", "Fim"]]
+
+
+def test_context_adds_the_title_only_to_the_embedded_text():
+    assert embedding_text(PASSAGES[0], titles=False) == f"passage: {PASSAGES[0].text}"
+    assert embedding_text(PASSAGES[0], titles=True) == (
+        f"passage: {FIRST.title}. {PASSAGES[0].text}"
+    )
+
+
+def test_context_is_compared_with_bm25_over_the_original_passages():
+    report = run_benchmark((PASSAGES, QUESTIONS), (PASSAGES, QUESTIONS), fake_embed)
+    assert compare_context(report, report)["document"] == {"wins": 1, "losses": 0, "p_value": 1.0}
+
+
+@pytest.mark.parametrize(
+    ("name", "documents", "total"),
+    [
+        ("questions-test.json", TEST_DOCUMENTS, 44),
+        ("questions-validation.json", VALIDATION_DOCUMENTS, 39),
+    ],
+)
+def test_held_out_questions_are_well_formed(name, documents, total):
+    path = Path(__file__).parents[1] / "evaluation" / name
     rows = json.loads(path.read_text(encoding="utf-8"))
-    assert len({row["id"] for row in rows}) == len(rows) == 44
-    assert {row["document"] for row in rows} == {document.id for document in TEST_DOCUMENTS}
+    assert len({row["id"] for row in rows}) == len(rows) == total
+    assert {row["document"] for row in rows} == {document.id for document in documents}
     for row in rows:
         assert (row["evidence"] is None) == (row["kind"] == "unanswerable")
         if row["evidence"]:
