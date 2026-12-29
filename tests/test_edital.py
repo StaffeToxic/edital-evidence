@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import re
 
 import pytest
 from fastapi.testclient import TestClient
@@ -10,7 +11,7 @@ from edital_evidence import answer, corpus
 from edital_evidence.corpus import DOCUMENTS, Document, Passage
 from edital_evidence.evaluate import evaluate
 from edital_evidence.search import SearchIndex
-from edital_evidence.web import create_app
+from edital_evidence.web import PACKAGE, create_app
 
 
 @pytest.fixture
@@ -117,6 +118,45 @@ def test_home_result_and_api_abstention(index, tmp_path):
         response = client.post("/api/answer", json={"question": "Quanto custa o estacionamento?"})
         assert response.json() == {"mode": "abstencao", "answer": None, "citations": []}
         assert client.post("/api/answer", json={"question": "   "}).status_code == 422
+
+
+def test_unknown_document_is_not_reported_as_missing_evidence(index, tmp_path):
+    question = "Até quando estarão abertas as inscrições?"
+    with TestClient(create_app(tmp_path, index=index)) as client:
+        response = client.post(
+            "/api/answer", json={"question": question, "document": "inexistente"}
+        )
+        assert response.status_code == 404
+        assert "GET /api/documents" in response.json()["detail"]
+        for query in (question, ""):
+            page = client.get("/", params={"q": query, "document": "inexistente"})
+            assert page.status_code == 200
+            assert "Edital não encontrado" in page.text
+            assert "Sem evidência suficiente" not in page.text
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_text_and_links_have_readable_contrast(theme):
+    css = (PACKAGE / "static" / "style.css").read_text(encoding="utf-8")
+    light, dark = css.split("@media (prefers-color-scheme: dark)")
+    colors = dict(re.findall(r"--([\w-]+): (#[0-9a-f]{6});", light))
+    if theme == "dark":
+        colors |= dict(re.findall(r"--([\w-]+): (#[0-9a-f]{6});", dark))
+
+    def luminance(color):
+        channels = [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+        linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+    def contrast(a, b):
+        high, low = sorted((luminance(a), luminance(b)), reverse=True)
+        return (high + 0.05) / (low + 0.05)
+
+    for text in ("ink", "muted", "action"):
+        for background in ("paper", "white"):
+            assert contrast(colors[text], colors[background]) >= 4.5
+    assert contrast("#ffffff", colors["button"]) >= 4.5
+    assert contrast("#ffffff", colors["button-hover"]) >= 4.5
 
 
 def test_evaluation_checks_page_and_exact_fact(index, tmp_path):

@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -12,6 +12,7 @@ from .corpus import DOCUMENTS, load_corpus
 from .search import SearchIndex
 
 PACKAGE = Path(__file__).parent
+DOCUMENT_IDS = {doc.id for doc in DOCUMENTS}
 EXAMPLES = (
     ("Qual é o período das inscrições?", "iniciacao-cientifica"),
     ("Qual é o valor de cada parcela de monitoria?", "monitoria"),
@@ -73,6 +74,7 @@ def create_app(cache: Path, model: str | None = None, index: SearchIndex | None 
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
     def home(request: Request, q: str = "", document: str = ""):
         prompt = q.strip()[:280]
+        unknown = bool(document) and document not in DOCUMENT_IDS
         return templates.TemplateResponse(
             request,
             "index.html",
@@ -81,7 +83,8 @@ def create_app(cache: Path, model: str | None = None, index: SearchIndex | None 
                 "examples": EXAMPLES,
                 "question": prompt,
                 "document": document,
-                "result": answer_question(prompt, document) if prompt else None,
+                "unknown_document": unknown,
+                "result": answer_question(prompt, document) if prompt and not unknown else None,
             },
         )
 
@@ -89,8 +92,12 @@ def create_app(cache: Path, model: str | None = None, index: SearchIndex | None 
     def documents() -> list[dict[str, str]]:
         return [{"id": doc.id, "title": doc.title, "url": doc.url} for doc in DOCUMENTS]
 
-    @app.post("/api/answer")
+    @app.post("/api/answer", responses={404: {"description": "Unknown document ID"}})
     def answer(question: Question) -> Answer:
+        if question.document and question.document not in DOCUMENT_IDS:
+            raise HTTPException(
+                404, "Edital não encontrado. Consulte os IDs válidos em GET /api/documents."
+            )
         return answer_question(question.question.strip(), question.document)
 
     return app
