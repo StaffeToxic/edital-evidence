@@ -38,7 +38,12 @@
             <button type="submit">Buscar evidência</button>
           </div>
         </form>
-        {% if result %}
+        {% if unknown_document %}
+          <section class="result" aria-labelledby="result-heading">
+            <h2 id="result-heading">Edital não encontrado</h2>
+            <p>O endereço pede um edital que não está no catálogo. Escolha um da lista e busque de novo.</p>
+          </section>
+        {% elif result %}
           <section class="result" aria-labelledby="result-heading">
             {% if result.answer %}
               {% set source = result.citations[0] %}

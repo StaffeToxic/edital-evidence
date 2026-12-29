@@ -1,11 +1,14 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --paper: #f8f5eb;
   --white: #fffdf7;
   --ink: #142e35;
   --muted: #496067;
   --line: #c6cdc1;
+  --control: #7e918b;
   --action: #07574e;
+  --button: #07574e;
+  --button-hover: #142e35;
   --focus: #995210;
   font-family: system-ui, sans-serif;
   color: var(--ink);
@@ -34,11 +37,11 @@ p { margin-block: .65rem 0; color: var(--muted); }
 ul { padding: 0; margin-block: .65rem 0; list-style: none; }
 form { border-top: 2px solid var(--ink); padding-top: 1.1rem; }
 label { display: block; font-size: .875rem; font-weight: 700; margin-bottom: .35rem; }
-input, select, button { font: inherit; min-height: 3rem; border: 1px solid #7e918b; border-radius: .3rem; }
+input, select, button { font: inherit; min-height: 3rem; border: 1px solid var(--control); border-radius: .3rem; }
 input, select { width: 100%; min-width: 0; background: var(--white); color: var(--ink); padding: .55rem .7rem; }
 input::placeholder { color: var(--muted); }
-button { padding-inline: 1rem; color: #fff; border-color: var(--action); background: var(--action); font-weight: 650; cursor: pointer; }
-button:hover { background: var(--ink); border-color: var(--ink); }
+button { padding-inline: 1rem; color: #fff; border-color: var(--button); background: var(--button); font-weight: 650; cursor: pointer; }
+button:hover { background: var(--button-hover); border-color: var(--button-hover); }
 .filter { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .75rem; margin-top: .9rem; }
 .examples, .result { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.25rem; }
 .examples a { display: inline-block; padding-block: .4rem; }
@@ -48,6 +51,21 @@ button:hover { background: var(--ink); border-color: var(--ink); }
 blockquote { margin: .85rem 0 1.15rem; font-family: Georgia, serif; font-size: 1.16rem; overflow-wrap: anywhere; }
 details { margin-bottom: .75rem; }
 summary { cursor: pointer; color: var(--action); }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #10201f;
+    --white: #182c2b;
+    --ink: #ece7d8;
+    --muted: #aebdb8;
+    --line: #35504c;
+    --control: #78908a;
+    --action: #7fd1c1;
+    --button: #0b6b60;
+    --button-hover: #0a5b52;
+    --focus: #f0b36b;
+  }
+}
 
 @media (max-width: 720px) {
   .layout { grid-template-columns: 1fr; }
